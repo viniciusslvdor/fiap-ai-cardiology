@@ -1,0 +1,9 @@
+sample,nih_image,label,view,sex,age
+cardiomegaly_1.png,00017511_011.png,cardiomegaly,PA,F,30
+cardiomegaly_2.png,00007833_003.png,cardiomegaly,PA,M,38
+cardiomegaly_3.png,00030375_002.png,cardiomegaly,AP,M,64
+cardiomegaly_4.png,00021845_005.png,cardiomegaly,AP,M,19
+no_finding_1.png,00028661_004.png,no_finding,PA,M,54
+no_finding_2.png,00005778_022.png,no_finding,PA,M,65
+no_finding_3.png,00015187_002.png,no_finding,AP,F,66
+no_finding_4.png,00007624_041.png,no_finding,AP,M,25
