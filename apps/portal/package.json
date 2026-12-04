@@ -2,7 +2,7 @@
   "name": "cardioia-portal",
   "private": true,
   "version": "1.0.0",
-  "description": "CardioIA - Academic portal (React + Vite) with simulated authentication, patients, appointments and real-time monitoring.",
+  "description": "CardioIA - Academic portal (React + Vite) with simulated authentication, patients, appointments, real-time monitoring and chest X-ray analysis.",
   "type": "module",
   "scripts": {
     "dev": "vite",

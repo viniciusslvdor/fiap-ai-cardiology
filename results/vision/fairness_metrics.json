@@ -1,0 +1,177 @@
+{
+  "threshold": 0.501,
+  "prevalence": {
+    "nih": 0.0247627203311211,
+    "subset": 0.4
+  },
+  "shortcut_auc": {
+    "view only": 0.513,
+    "view + sex + age": 0.543,
+    "ResNet50 (image)": 0.915,
+    "ResNet50, PA images only": 0.932,
+    "ResNet50, AP images only": 0.89
+  },
+  "groups": {
+    "sex": [
+      {
+        "group": "female",
+        "n": 467,
+        "prevalence": 0.4025695931477516,
+        "selection_rate": 0.4817987152034261,
+        "TPR": 0.8723404255319149,
+        "FPR": 0.21863799283154123,
+        "PPV": 0.7288888888888889,
+        "AUC": 0.904112331274308,
+        "TPR 95% CI": "0.83\u20130.92",
+        "AUC 95% CI": "0.88\u20130.93"
+      },
+      {
+        "group": "male",
+        "n": 503,
+        "prevalence": 0.3320079522862823,
+        "selection_rate": 0.37773359840954274,
+        "TPR": 0.844311377245509,
+        "FPR": 0.14583333333333334,
+        "PPV": 0.7421052631578947,
+        "AUC": 0.924383376104933,
+        "TPR 95% CI": "0.79\u20130.90",
+        "AUC 95% CI": "0.90\u20130.95"
+      }
+    ],
+    "age_group": [
+      {
+        "group": "0-39",
+        "n": 325,
+        "prevalence": 0.38769230769230767,
+        "selection_rate": 0.4523076923076923,
+        "TPR": 0.9206349206349206,
+        "FPR": 0.15577889447236182,
+        "PPV": 0.7891156462585034,
+        "AUC": 0.9393594958921592,
+        "TPR 95% CI": "0.87\u20130.97",
+        "AUC 95% CI": "0.91\u20130.96"
+      },
+      {
+        "group": "40-59",
+        "n": 429,
+        "prevalence": 0.35664335664335667,
+        "selection_rate": 0.42424242424242425,
+        "TPR": 0.8562091503267973,
+        "FPR": 0.18478260869565216,
+        "PPV": 0.7197802197802198,
+        "AUC": 0.9156602254428342,
+        "TPR 95% CI": "0.80\u20130.91",
+        "AUC 95% CI": "0.89\u20130.94"
+      },
+      {
+        "group": "60+",
+        "n": 216,
+        "prevalence": 0.35185185185185186,
+        "selection_rate": 0.39814814814814814,
+        "TPR": 0.7631578947368421,
+        "FPR": 0.2,
+        "PPV": 0.6744186046511628,
+        "AUC": 0.86921992481203,
+        "TPR 95% CI": "0.66\u20130.85",
+        "AUC 95% CI": "0.82\u20130.92"
+      }
+    ],
+    "view": [
+      {
+        "group": "AP",
+        "n": 353,
+        "prevalence": 0.38243626062322944,
+        "selection_rate": 0.49575070821529743,
+        "TPR": 0.8740740740740741,
+        "FPR": 0.26146788990825687,
+        "PPV": 0.6742857142857143,
+        "AUC": 0.8898572884811418,
+        "TPR 95% CI": "0.81\u20130.93",
+        "AUC 95% CI": "0.86\u20130.92"
+      },
+      {
+        "group": "PA",
+        "n": 617,
+        "prevalence": 0.3565640194489465,
+        "selection_rate": 0.3889789303079417,
+        "TPR": 0.85,
+        "FPR": 0.13350125944584382,
+        "PPV": 0.7791666666666667,
+        "AUC": 0.9319841996794138,
+        "TPR 95% CI": "0.80\u20130.90",
+        "AUC 95% CI": "0.91\u20130.95"
+      }
+    ]
+  },
+  "fairness": {
+    "Sex": {
+      "demographic parity diff": 0.104,
+      "disparate impact ratio": 0.784,
+      "equal opportunity diff": 0.028,
+      "equalized odds diff": 0.073,
+      "predictive parity diff": 0.013,
+      "AUC gap": 0.02
+    },
+    "Age group": {
+      "demographic parity diff": 0.054,
+      "disparate impact ratio": 0.88,
+      "equal opportunity diff": 0.157,
+      "equalized odds diff": 0.157,
+      "predictive parity diff": 0.115,
+      "AUC gap": 0.07
+    },
+    "View position": {
+      "demographic parity diff": 0.107,
+      "disparate impact ratio": 0.785,
+      "equal opportunity diff": 0.024,
+      "equalized odds diff": 0.128,
+      "predictive parity diff": 0.105,
+      "AUC gap": 0.042
+    }
+  },
+  "mitigation": [
+    {
+      "attribute": "Sex",
+      "thresholds": {
+        "female": 0.437,
+        "male": 0.541
+      },
+      "equal opportunity diff (before)": 0.028,
+      "equal opportunity diff (after)": 0.056,
+      "equalized odds diff (before)": 0.073,
+      "equalized odds diff (after)": 0.104,
+      "accuracy (after)": 0.831,
+      "sensitivity (after)": 0.862,
+      "specificity (after)": 0.813
+    },
+    {
+      "attribute": "Age group",
+      "thresholds": {
+        "0-39": 0.526,
+        "40-59": 0.489,
+        "60+": 0.371
+      },
+      "equal opportunity diff (before)": 0.157,
+      "equal opportunity diff (after)": 0.089,
+      "equalized odds diff (before)": 0.157,
+      "equalized odds diff (after)": 0.089,
+      "accuracy (after)": 0.837,
+      "sensitivity (after)": 0.865,
+      "specificity (after)": 0.821
+    },
+    {
+      "attribute": "View position",
+      "thresholds": {
+        "AP": 0.563,
+        "PA": 0.425
+      },
+      "equal opportunity diff (before)": 0.024,
+      "equal opportunity diff (after)": 0.037,
+      "equalized odds diff (before)": 0.128,
+      "equalized odds diff (after)": 0.097,
+      "accuracy (after)": 0.837,
+      "sensitivity (after)": 0.868,
+      "specificity (after)": 0.82
+    }
+  ]
+}

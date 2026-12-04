@@ -9,6 +9,7 @@ const MENU = [
   { to: '/patients', label: 'Patients', icon: 'users' },
   { to: '/appointments', label: 'Appointments', icon: 'calendar' },
   { to: '/monitoring', label: 'Monitoring', icon: 'activity' },
+  { to: '/imaging', label: 'Imaging', icon: 'image' },
 ];
 
 /** Structure of the internal pages: sidebar + header + route content (<Outlet />). */
@@ -37,7 +38,7 @@ export default function Layout() {
             <Icon name="heart" size={18} />
           </span>
           <span>
-            CardioIA <small>Phase 3</small>
+            CardioIA <small>Phase 4</small>
           </span>
           <button className={styles.close} onClick={() => setMenuOpen(false)} aria-label="Close menu">
             <Icon name="close" />

@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound/NotFound.jsx';
 import Loading from './components/Loading/Loading.jsx';
 
 const Monitoring = lazy(() => import('./pages/Monitoring/Monitoring.jsx'));
+const Imaging = lazy(() => import('./pages/Imaging/Imaging.jsx'));
 
 export default function App() {
   return (
@@ -27,6 +28,14 @@ export default function App() {
             element={
               <Suspense fallback={<Loading text="Loading monitoring..." />}>
                 <Monitoring />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/imaging"
+            element={
+              <Suspense fallback={<Loading text="Loading imaging..." />}>
+                <Imaging />
               </Suspense>
             }
           />

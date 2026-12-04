@@ -32,6 +32,7 @@ yarn-error.log*
 data/images/*.jpg
 data/images/*.jpeg
 data/images/*.png
+data/images/nih_cxr/
 data/raw/ecg/
 data/raw/covid_chestxray_metadata.csv
 *.zip

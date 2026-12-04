@@ -30,6 +30,7 @@
 - **Medical texts:** William Harvey's *Motion of the Heart* (1628, Project Gutenberg) and the ERICO study editorial on coronary disease in Brazil (Arq. Bras. Cardiol., 2021, via PubMed Central), in `data/text/`.
 - **Chest X-rays:** 150 images (PA/AP views) from the [COVID-19 Image Data Collection](https://github.com/ieee8023/covid-chestxray-dataset), with metadata (finding, sex, age, license) in `data/images/images_metadata.csv`. The images themselves are in the [shared folder](https://drive.google.com/drive/folders/1Rnyb5qoJ4UAI7IpOl44qkLuWHbx4s8Bs?usp=sharing).
 - **ECG heartbeats:** [ECG Heartbeat Categorization](https://www.kaggle.com/datasets/shayanfazeli/heartbeat) (MIT-BIH and PTB), downloaded by script into `data/raw/ecg/` (~580 MB, not versioned).
+- **Chest X-rays for cardiomegaly:** 6,940 images from [NIH ChestX-ray14](https://nihcc.app.box.com/v/ChestXray-NIHCC) (2,776 with cardiomegaly and 4,164 with no finding). They are extracted from the official files and resized by `notebooks/cxr_preprocessing.ipynb` into `data/images/nih_cxr/` (~210 MB, not versioned). The split per patient is in `data/processed/cxr_manifest.csv`, and 8 test images are in `data/images/samples/`.
 - **Simulated NLP data:** 10 patient reports, a 43-row symptom → condition knowledge map, a table of symptom spelling variants and 121 sentences labeled `low risk` / `high risk`, all in `data/text/`.
 
 ### Symptom extraction (NLP)
@@ -53,7 +54,7 @@ Charts and metrics are saved in `results/ecg/`. The PTB model shows mild overfit
 
 ### Web portal (React)
 
-`apps/portal/` is a React + Vite app with a simulated login (fake JWT in `localStorage`) and protected routes, a dashboard (total patients, scheduled appointments, appointments today, high-risk cases), a patient table with search and risk filter, an appointment form with validation and a real-time monitoring page for the wearable. It uses Context API, `useState`, `useEffect`, `useContext` and `useReducer`, a fake API backed by local JSON, CSS Modules and a responsive layout.
+`apps/portal/` is a React + Vite app with a simulated login (fake JWT in `localStorage`) and protected routes, a dashboard (total patients, scheduled appointments, appointments today, high-risk cases), a patient table with search and risk filter, an appointment form with validation, a real-time monitoring page for the wearable and a chest X-ray analysis page. It uses Context API, `useState`, `useEffect`, `useContext` and `useReducer`, a fake API backed by local JSON, CSS Modules and a responsive layout.
 
 <p align="center">
 <img src="assets/demo.png" alt="CardioIA portal dashboard" width="100%">
@@ -129,27 +130,92 @@ The LIF network was the most robust model under noise, with under 1% of neurons 
 spikes scored higher on clean data but collapsed with noise. Details:
 [comparison](docs/phase3/neuromorphic_comparison.md) · video: *YouTube link*.
 
+### Chest X-ray classifier (CNN)
+
+Detects **cardiomegaly** (enlarged heart) in chest X-rays from NIH ChestX-ray14, with PyTorch on the GPU. The
+notebooks also run on Google Colab.
+
+- `notebooks/cxr_preprocessing.ipynb` builds the dataset:
+  - cleans the metadata;
+  - selects the subset and splits it **by patient** (70/15/15);
+  - extracts only the selected images from the 42 GB of official files;
+  - converts them to 8-bit grayscale and resizes them from 1024 to 256 px;
+  - computes the normalization and defines the augmentation (rotation, zoom, shift, brightness and contrast, without
+    horizontal flip).
+- `notebooks/cxr_cnn_classification.ipynb` trains and compares three models on the same test set (970 images):
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| CNN from scratch (5 conv blocks, 2.4 M weights) | 0.825 | 0.724 | 0.842 | 0.779 | 0.915 |
+| ResNet50, frozen (feature extraction) | 0.684 | 0.550 | 0.749 | 0.634 | 0.767 |
+| ResNet50, fine-tuned (transfer learning) | **0.835** | **0.735** | **0.859** | **0.792** | **0.915** |
+
+- **ResNet50, fine-tuned.** The best model, but only after strong regularization: it memorized the training set within a few epochs.
+- **CNN from scratch.** It reached the same ROC-AUC with 10 times fewer weights.
+- **Grad-CAM.** The maps show the models focusing on the cardiac silhouette.
+- **Outputs.** The weights and thresholds are in `models/`, and the figures and metrics in `results/vision/`.
+
+Details: [preprocessing](docs/phase4/preprocessing.md) · [CNN classification](docs/phase4/cnn_classification.md).
+
+### Bias and fairness of the X-ray model
+
+`notebooks/cxr_fairness.ipynb` analyses the dataset's limitations and the fine-tuned ResNet50's performance by sex,
+age group and view position.
+
+- **Metrics.** Demographic parity, disparate impact, equal opportunity, equalized odds and predictive parity, with bootstrap confidence intervals.
+- **Largest disparity: age.** Patients aged 60+ have their cardiomegaly missed 3 times more often than those under 40 (sensitivity 0.763 vs 0.921).
+- **View position.** AP (bedside) images double the false alarms.
+- **Mitigation.** A threshold per age group, chosen on validation, cut the sensitivity gap from 0.157 to 0.089 without losing accuracy.
+
+Details: [fairness report](docs/phase4/fairness.md).
+
+### Imaging page and mobile app
+
+A Flask API (`src/vision/api.py`) loads both models. It returns the probability of cardiomegaly, the decision and a
+Grad-CAM map for any X-ray sent to it. Two front ends use it:
+
+- **Portal page** (`/imaging` in `apps/portal/`):
+  - upload or one of the test images;
+  - choice of model;
+  - result with a probability bar and a Grad-CAM toggle;
+  - the test metrics of both models.
+- **Mobile app** (`apps/mobile/`, React Native with Expo): the same analysis from the phone's gallery or camera. On a phone, it finds the API on the same Wi-Fi network automatically.
+
+<p align="center">
+<img src="assets/phase4/portal-imaging.png" alt="CardioIA portal imaging page" width="100%">
+</p>
+
+<p align="center">
+<img src="assets/phase4/mobile-app.png" alt="CardioIA mobile app" width="60%">
+</p>
+
+Details: [API, portal page and app](docs/phase4/imaging_app.md) · video: *YouTube link*.
+
 ## Folder structure
 
 ```
 cardioai/
 ├── data/
 │   ├── raw/              # original sources (UCI heart-disease files; ECG CSVs, not versioned)
-│   ├── processed/        # combined numeric dataset
+│   ├── processed/        # combined numeric dataset, chest X-ray manifest and preprocessing settings
 │   ├── text/             # medical texts and NLP datasets
-│   └── images/           # chest X-ray sample + metadata
+│   └── images/           # chest X-ray samples + metadata (NIH subset not versioned)
 ├── src/
 │   ├── data_collection/  # scripts that download/build the datasets
 │   ├── nlp/              # symptom extraction and risk classifier
-│   └── monitoring/       # REST API, client, risk rules and e-mail alerts
+│   ├── monitoring/       # REST API, client, risk rules and e-mail alerts
+│   └── vision/           # Flask API and inference (CNN + Grad-CAM)
 ├── iot/
 │   ├── esp32-edge/       # ESP32 sketch + Wokwi diagram: local processing and offline buffer
 │   ├── esp32-mqtt/       # ESP32 sketch + Wokwi diagram: MQTT
 │   └── node-red/         # Node-RED flow (dashboard)
-├── notebooks/            # EDA, risk classifier, ECG classifier, LIF vs. logistic regression
-├── apps/portal/          # React + Vite portal
-├── docs/phase3/          # IoT, API and neuromorphic reports
-├── results/              # generated outputs (nlp/, ecg/, monitoring/, neuromorphic/)
+├── notebooks/            # EDA, risk, ECG, LIF and chest X-ray (preprocessing, CNNs, fairness) notebooks
+├── models/               # trained chest X-ray CNNs (weights + thresholds)
+├── apps/
+│   ├── portal/           # React + Vite portal
+│   └── mobile/           # React Native (Expo) app
+├── docs/                 # reports (phase3/: IoT and API; phase4/: computer vision)
+├── results/              # generated outputs (nlp/, ecg/, monitoring/, neuromorphic/, vision/)
 ├── assets/               # FIAP logo and screenshots
 ├── pyproject.toml        # Python dependencies (uv)
 └── uv.lock
@@ -173,7 +239,15 @@ uv run jupyter notebook                                  # opens the notebooks (
 cd apps/portal && npm install && npm run dev             # portal at http://localhost:5173
 
 uv run python src/monitoring/run_demo.py                 # monitoring API + risk rules + e-mail demo
+
+uv run python src/vision/api.py --host 0.0.0.0           # chest X-ray API at http://localhost:5001
+cd apps/mobile && npm install && npx expo start          # mobile app (Expo Go, or press w for the browser)
 ```
+
+**Chest X-ray notebooks.** Run them in order: `cxr_preprocessing` (extracts the 6,940 images, about 10 minutes
+with a good connection), `cxr_cnn_classification` (a few minutes on a GPU) and `cxr_fairness`. The API and the
+portal page only need the trained models already saved in `models/`. On Colab, use a GPU runtime and run the three
+notebooks in the same session.
 
 **ESP32 in Wokwi.** On [wokwi.com](https://wokwi.com) create a new ESP32 project and replace `sketch.ino` and
 `diagram.json` with the files of `iot/esp32-edge/` (or `iot/esp32-mqtt/`), and add the libraries listed in
@@ -197,6 +271,7 @@ If the ECG download fails with a credentials error, an invalid `~/.kaggle/kaggle
 - **Bias.** The UCI data mixes 4 institutions with very different disease prevalence (from about 36% in Hungary to 93% in Switzerland) and has missing values; the X-ray sample is ~75% COVID-19/viral pneumonia; the ECG data comes from few patients and is split by heartbeat, not by patient (optimistic results); the risk classifier learns writing patterns from a small, non-diverse set of sentences.
 - **Errors matter.** False negatives (a severe case treated as mild) are the most dangerous error, which is why the high-risk recall is analyzed; false positives cause unnecessary alarms.
 - **Privacy.** Health data is sensitive personal data under Brazil's LGPD; the portal's authentication is simulated and offers no real security.
+- **Medical images.** The chest X-ray models were trained on one US hospital's data, with labels mined from reports. They perform worse for older patients and give more false alarms on AP images (see the fairness report), and the API, portal page and app are demos without authentication. They support, and never replace, a radiologist.
 - **IoT security.** The IoT prototype uses the public HiveMQ broker without TLS or login, so anyone can read or publish on its topics; only a pseudonymous patient ID is sent. Real use would need TLS (port 8883), per-device credentials and topic ACLs, as discussed in the MQTT report. The REST API and the Node-RED dashboard have no authentication either.
 
 ## Data sources and licenses
@@ -206,6 +281,8 @@ If the ECG download fails with a credentials error, an invalid `~/.kaggle/kaggle
 - Marinho, F. (2021). ERICO study editorial, *Arquivos Brasileiros de Cardiologia* 117(5) — CC BY. https://pmc.ncbi.nlm.nih.gov/articles/PMC8682102/
 - Cohen, J. P., Morrison, P., & Dao, L. (2020). COVID-19 Image Data Collection — per-image licenses (mostly CC BY-NC-SA / CC BY-NC-ND), listed in the metadata CSV. https://arxiv.org/abs/2003.11597
 - Kachuee, M., Fazeli, S., & Sarrafzadeh, M. (2018). ECG Heartbeat Categorization, derived from the MIT-BIH Arrhythmia and PTB Diagnostic ECG databases (PhysioNet) — not redistributed here.
+- Wang, X., Peng, Y., Lu, L., Lu, Z., Bagheri, M., & Summers, R. M. (2017). ChestX-ray8: Hospital-scale chest X-ray database and benchmarks. *CVPR 2017*. Data provided by the NIH Clinical Center (https://nihcc.app.box.com/v/ChestXray-NIHCC); only 8 resized test images are redistributed here.
+- ResNet50 ImageNet weights from torchvision (BSD-3-Clause).
 
 ## License
 

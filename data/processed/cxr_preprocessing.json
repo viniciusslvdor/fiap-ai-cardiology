@@ -1,0 +1,24 @@
+{
+  "dataset": "NIH ChestX-ray14 (images: NIH Clinical Center distribution; metadata: Kaggle nih-chest-xrays/data)",
+  "task": "cardiomegaly vs no finding",
+  "classes": [
+    "no finding",
+    "cardiomegaly"
+  ],
+  "stored_size": 256,
+  "model_size": 224,
+  "grayscale_mean": 0.4987,
+  "grayscale_std": 0.2503,
+  "imagenet_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "imagenet_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "split": "patient level, 70/15/15, stratified, seed 42",
+  "augmentation": "rotation ±7°, zoom 0.9–1.1, shift ±5%, brightness ±0.05, contrast 0.9–1.1, no flip"
+}
