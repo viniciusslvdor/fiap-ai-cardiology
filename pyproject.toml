@@ -1,18 +1,32 @@
 [project]
 name = "cardioia"
-version = "0.3.0"
-description = "CardioIA - FIAP AI course project (Phase 1: data collection and EDA; Phase 2: NLP, risk classification, React portal and ECG MLP; Phase 3: IoT monitoring, REST alerts and neuromorphic LIF network)"
+version = "0.4.0"
+description = "CardioIA - FIAP AI course project (Phase 1: data collection and EDA; Phase 2: NLP, risk classification, React portal and ECG MLP; Phase 3: IoT monitoring, REST alerts and neuromorphic LIF network; Phase 4: chest X-ray CNNs, fairness analysis and imaging app)"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.115",
+    "flask>=3.0",
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
     "kagglehub>=0.3",
     "matplotlib>=3.11.1",
     "pandas>=3.0.5",
+    "pillow>=10.0",
     "requests>=2.32",
     "scikit-learn>=1.5",
     "seaborn>=0.13",
     "tensorflow>=2.20",
+    "torch>=2.6",
+    "torchvision>=0.21",
     "uvicorn>=0.32",
 ]
+
+# PyTorch with CUDA on Windows/Linux (NVIDIA GPU); PyPI build elsewhere
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

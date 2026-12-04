@@ -1,0 +1,4 @@
+split,images,patients,cardiomegaly,% cardiomegaly
+train,4822,3342,1942,40.3
+val,1148,716,479,41.7
+test,970,717,355,36.6
